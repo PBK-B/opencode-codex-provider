@@ -1,0 +1,65 @@
+{
+    "name": "@zmide/opencode-codex-provider",
+    "version": "0.1.0",
+    "description": "Production bridge for using Codex app-server smoothly inside opencode.",
+    "keywords": [
+        "ai-sdk",
+        "codex",
+        "opencode",
+        "provider",
+        "typescript",
+        "vite",
+        "vitest"
+    ],
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": false,
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js",
+            "require": "./dist/index.cjs"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist/**/*",
+        "README.md",
+        "docs/**/*",
+        "examples/**/*"
+    ],
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "clean": "rm -rf coverage dist",
+        "build": "npm run clean && vite build && tsc -p tsconfig.build.json",
+        "dev": "vite build --watch",
+        "prepare": "npm run build",
+        "typecheck": "tsc --noEmit -p tsconfig.json",
+        "lint": "oxlint --deny-warnings src vite.config.ts",
+        "lint:fix": "oxlint --deny-warnings src vite.config.ts --fix",
+        "format": "oxfmt --check src vite.config.ts",
+        "format:fix": "oxfmt src vite.config.ts",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
+        "test:watch": "vitest",
+        "validate": "npm run format && npm run lint && npm run typecheck && npm run test:coverage && npm run build"
+    },
+    "dependencies": {
+        "@ai-sdk/provider": "^3.0.0",
+        "ai-sdk-provider-codex-cli": "^1.1.0"
+    },
+    "devDependencies": {
+        "@types/node": "^24.0.0",
+        "@vitest/coverage-v8": "^3.2.4",
+        "oxfmt": "^0.46.0",
+        "oxlint": "^1.61.0",
+        "typescript": "5.6.3",
+        "vite": "^7.3.0",
+        "vitest": "^3.2.4"
+    }
+}

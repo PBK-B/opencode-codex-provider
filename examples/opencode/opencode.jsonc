@@ -1,0 +1,38 @@
+{
+  // Replace this path with the built ESM entry for this package.
+  "plugin": [
+    "file:///absolute/path/to/@zmide/opencode-codex-provider/dist/index.js"
+  ],
+
+  // The same built entry is used as the provider module.
+  "provider": {
+    "codex-app-server": {
+      "name": "Codex App Server",
+      "npm": "file:///absolute/path/to/@zmide/opencode-codex-provider/dist/index.js"
+    }
+  },
+
+  // Example model registration.
+  "models": {
+    "codex-app-server/gpt-5.3-codex": {
+      "name": "gpt-5.3-codex",
+      "provider": "codex-app-server"
+    }
+  },
+
+  // Example provider defaults. Adjust paths and overrides to match your environment.
+  "defaultSettings": {
+    "codex-app-server": {
+      "approvalPolicy": "on-request",
+      "codexPath": "/absolute/path/to/codex",
+      "configOverrides": {
+        "example_provider": "example-provider",
+        "example_provider_feature_flag": false
+      },
+      "effort": "medium",
+      "minCodexVersion": "0.105.0",
+      "sandboxPolicy": "workspace-write",
+      "threadMode": "stateless"
+    }
+  }
+}
