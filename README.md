@@ -17,6 +17,8 @@ It gives you a cleaner integration path between `opencode` and `ai-sdk-provider-
 - You want Codex integration through a published npm package without local wrapper maintenance
 - You need fewer runtime surprises in tool calls, session resume, and workspace approvals
 
+[![asciicast](https://asciinema.org/a/I8Gb8M5iMjXV7Glo.svg)](https://asciinema.org/a/I8Gb8M5iMjXV7Glo)
+
 ## Install
 
 ```bash
@@ -30,29 +32,27 @@ Point both `provider` and `plugin` to the same npm package:
 ```jsonc
 {
   "plugin": ["@zmide/opencode-codex-provider"],
+  "model": "codex-app-server/gpt-5.3-codex",
   "provider": {
     "codex-app-server": {
       "name": "Codex App Server",
-      "npm": "@zmide/opencode-codex-provider"
-    }
-  },
-  "models": {
-    "codex-app-server/gpt-5.3-codex": {
-      "name": "gpt-5.3-codex",
-      "provider": "codex-app-server"
-    }
-  },
-  "defaultSettings": {
-    "codex-app-server": {
-      "approvalPolicy": "on-request",
-      "sandboxPolicy": "workspace-write",
-      "threadMode": "stateless",
-      "minCodexVersion": "0.105.0",
-      "effort": "medium",
-      "codexPath": "/absolute/path/to/codex",
-      "configOverrides": {
-        "example_provider": "example-provider",
-        "example_provider_feature_flag": false
+      "npm": "@zmide/opencode-codex-provider",
+      "models": {
+        "gpt-5.3-codex": {
+          "name": "gpt-5.3-codex",
+          "options": {
+            "approvalPolicy": "on-request",
+            "sandboxPolicy": "workspace-write",
+            "threadMode": "stateless",
+            "minCodexVersion": "0.105.0",
+            "effort": "medium",
+            "codexPath": "/absolute/path/to/codex",
+            "configOverrides": {
+              "example_provider": "example-provider",
+              "example_provider_feature_flag": false
+            }
+          }
+        }
       }
     }
   }
@@ -62,6 +62,7 @@ Point both `provider` and `plugin` to the same npm package:
 Notes:
 
 - Keep `plugin[]` and `provider.codex-app-server.npm` the same package.
+- Set `model` to `provider-id/model-id`, and keep the entry under `provider.codex-app-server.models` keyed by the unprefixed model id.
 - Replace `codexPath` and `configOverrides` with values for your environment.
 
 ## Quick verification
@@ -69,69 +70,15 @@ Notes:
 Verify Codex CLI first:
 
 ```bash
-codex exec --skip-git-repo-check -m gpt-5.3-codex "Reply with exactly: codex ok"
+codex exec --ephemeral --skip-git-repo-check -m gpt-5.3-codex "Reply with exactly: same-model-ok"
 ```
 
-Then run `opencode` and verify:
-
-1. Chat starts normally
-2. Tool calls no longer fail with unavailable `exec`
-3. Session resume no longer fails with `ModelMessage[] schema` errors
-
-## Asciinema demo (sanitized, sandbox-only)
-
-Use asciinema to show end-to-end usage with the published npm package, including model selection and auth-related placeholders:
-
-- Local cast file in this repo: `docs/asciinema/opencode-codex-demo.cast`
-- Optional publish flow:
-  1. `asciinema upload docs/asciinema/opencode-codex-demo.cast`
-  2. Replace `<CAST_ID>` in this embed:
-     `[![asciicast](https://asciinema.org/a/<CAST_ID>.svg)](https://asciinema.org/a/<CAST_ID>)`
-
-Record in an isolated demo workspace (never in your real project):
+Then verify `opencode` with the same prompt:
 
 ```bash
-mkdir -p /tmp/opencode-codex-demo && cd /tmp/opencode-codex-demo
-npm init -y
-npm install @zmide/opencode-codex-provider
+opencode run -m codex-app-server/gpt-5.3-codex "Reply with exactly: same-model-ok"
 ```
 
-Create a demo-only config with placeholder auth fields:
-
-```jsonc
-{
-  "plugin": ["@zmide/opencode-codex-provider"],
-  "provider": {
-    "codex-app-server": {
-      "name": "Codex App Server",
-      "npm": "@zmide/opencode-codex-provider"
-    }
-  },
-  "models": {
-    "codex-app-server/gpt-5.3-codex": {
-      "name": "gpt-5.3-codex",
-      "provider": "codex-app-server"
-    }
-  },
-  "defaultSettings": {
-    "codex-app-server": {
-      "codexPath": "/absolute/path/to/codex",
-      "configOverrides": {
-        "example_provider": "example-provider",
-        "example_provider_auth_mode": "api-key",
-        "example_provider_api_key_env": "CODEX_API_KEY"
-      }
-    }
-  }
-}
-```
-
-Before publishing the cast, verify:
-
-- No username, hostname, home path, or local absolute project paths are visible
-- No real tokens, cookies, API keys, or account IDs are visible
-- Any login/auth step is either pre-done or fully redacted
-- The demo uses only placeholder values like `example_provider` and `CODEX_API_KEY`
 
 ## What this package does
 

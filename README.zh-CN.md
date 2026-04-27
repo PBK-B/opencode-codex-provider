@@ -17,6 +17,10 @@
 - 你希望通过已发布 npm 包接入，不再维护本地兼容封装
 - 你希望降低线上使用中的工具调用、会话恢复和审批摩擦风险
 
+
+[![asciicast](https://asciinema.org/a/I8Gb8M5iMjXV7Glo.svg)](https://asciinema.org/a/I8Gb8M5iMjXV7Glo)
+
+
 ## 安装
 
 ```bash
@@ -30,29 +34,27 @@ npm install @zmide/opencode-codex-provider
 ```jsonc
 {
   "plugin": ["@zmide/opencode-codex-provider"],
+  "model": "codex-app-server/gpt-5.3-codex",
   "provider": {
     "codex-app-server": {
       "name": "Codex App Server",
-      "npm": "@zmide/opencode-codex-provider"
-    }
-  },
-  "models": {
-    "codex-app-server/gpt-5.3-codex": {
-      "name": "gpt-5.3-codex",
-      "provider": "codex-app-server"
-    }
-  },
-  "defaultSettings": {
-    "codex-app-server": {
-      "approvalPolicy": "on-request",
-      "sandboxPolicy": "workspace-write",
-      "threadMode": "stateless",
-      "minCodexVersion": "0.105.0",
-      "effort": "medium",
-      "codexPath": "/absolute/path/to/codex",
-      "configOverrides": {
-        "example_provider": "example-provider",
-        "example_provider_feature_flag": false
+      "npm": "@zmide/opencode-codex-provider",
+      "models": {
+        "gpt-5.3-codex": {
+          "name": "gpt-5.3-codex",
+          "options": {
+            "approvalPolicy": "on-request",
+            "sandboxPolicy": "workspace-write",
+            "threadMode": "stateless",
+            "minCodexVersion": "0.105.0",
+            "effort": "medium",
+            "codexPath": "/absolute/path/to/codex",
+            "configOverrides": {
+              "example_provider": "example-provider",
+              "example_provider_feature_flag": false
+            }
+          }
+        }
       }
     }
   }
@@ -62,6 +64,7 @@ npm install @zmide/opencode-codex-provider
 说明：
 
 - `plugin[]` 与 `provider.codex-app-server.npm` 建议保持同一包名。
+- `model` 应写成 `provider-id/model-id`，而 `provider.codex-app-server.models` 下的条目键应保持为不带 provider 前缀的模型 id。
 - `codexPath` 和 `configOverrides` 请按你的环境替换。
 
 ## 快速验证
@@ -69,69 +72,14 @@ npm install @zmide/opencode-codex-provider
 先确认 Codex CLI 本身可用：
 
 ```bash
-codex exec --skip-git-repo-check -m gpt-5.3-codex "Reply with exactly: codex ok"
+codex exec --ephemeral --skip-git-repo-check -m gpt-5.3-codex "Reply with exactly: same-model-ok"
 ```
 
-然后启动 `opencode`，验证：
-
-1. 对话可以正常发起
-2. 工具调用不再出现 `exec` 不可用错误
-3. 会话恢复不再触发 `ModelMessage[] schema` 错误
-
-## Asciinema 演示（脱敏 + 沙盒）
-
-建议用 asciinema 展示基于 npm 发布包的完整接入效果（包含模型使用与认证相关占位配置）：
-
-- 仓库内已提供录制文件：`docs/asciinema/opencode-codex-demo.cast`
-- 可选发布流程：
-  1. `asciinema upload docs/asciinema/opencode-codex-demo.cast`
-  2. 将下面嵌入代码中的 `<CAST_ID>` 替换为实际 ID：
-     `[![asciicast](https://asciinema.org/a/<CAST_ID>.svg)](https://asciinema.org/a/<CAST_ID>)`
-
-请务必在独立沙盒目录录制，不要在真实项目目录执行：
+然后用完全相同的提示词验证 `opencode`：
 
 ```bash
-mkdir -p /tmp/opencode-codex-demo && cd /tmp/opencode-codex-demo
-npm init -y
-npm install @zmide/opencode-codex-provider
+opencode run -m codex-app-server/gpt-5.3-codex "Reply with exactly: same-model-ok"
 ```
-
-使用仅含示例值的演示配置（认证字段也使用占位）：
-
-```jsonc
-{
-  "plugin": ["@zmide/opencode-codex-provider"],
-  "provider": {
-    "codex-app-server": {
-      "name": "Codex App Server",
-      "npm": "@zmide/opencode-codex-provider"
-    }
-  },
-  "models": {
-    "codex-app-server/gpt-5.3-codex": {
-      "name": "gpt-5.3-codex",
-      "provider": "codex-app-server"
-    }
-  },
-  "defaultSettings": {
-    "codex-app-server": {
-      "codexPath": "/absolute/path/to/codex",
-      "configOverrides": {
-        "example_provider": "example-provider",
-        "example_provider_auth_mode": "api-key",
-        "example_provider_api_key_env": "CODEX_API_KEY"
-      }
-    }
-  }
-}
-```
-
-发布录像前请逐项确认：
-
-- 画面中不包含用户名、主机名、家目录或本机项目绝对路径
-- 不包含任何真实 token、cookie、API key、账号 ID
-- 登录/认证过程要么提前完成，要么完全打码/剪掉
-- 演示中仅使用 `example_provider`、`CODEX_API_KEY` 这类占位值
 
 ## 这个包做了什么
 
